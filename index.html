@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Daily Life - AI Workspace</title>
+  <meta name="description" content="Ultra-gorgeous Kanban board web app with dual Light/Dark themes, IndexedDB client-side database persistence, interactive AI assistant, and drag-and-drop workflow management.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Vector Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/timetable.css?v=11">
+
+  <!-- Flatpickr (Date/Time Dropdown) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+  
+  <script>
+    window.addEventListener('error', function(e) {
+      var errEl = document.createElement('div');
+      errEl.style.position = 'fixed';
+      errEl.style.top = '0'; errEl.style.left = '0'; errEl.style.width = '100%';
+      errEl.style.background = 'red'; errEl.style.color = 'white'; errEl.style.zIndex = '999999';
+      errEl.style.padding = '10px'; errEl.style.fontSize = '14px';
+      errEl.innerHTML = '🚨 JS ERROR: ' + e.message + ' <br> at ' + e.filename + ':' + e.lineno;
+      document.body.appendChild(errEl);
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      var errEl = document.createElement('div');
+      errEl.style.position = 'fixed';
+      errEl.style.top = '60px'; errEl.style.left = '0'; errEl.style.width = '100%';
+      errEl.style.background = 'orange'; errEl.style.color = 'white'; errEl.style.zIndex = '999999';
+      errEl.style.padding = '10px'; errEl.style.fontSize = '14px';
+      errEl.innerHTML = '🚨 PROMISE ERROR: ' + e.reason;
+      document.body.appendChild(errEl);
+    });
+  </script>
+</head>
+<body>
+  <!-- Auth Overlay -->
+  <div id="auth-overlay" class="auth-overlay" style="display: flex;">
+    <div class="auth-card" style="max-width: 480px;">
+      <div class="auth-header">
+        <div class="auth-logo-container">
+          <img src="./logo.png" alt="Logo" style="width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+        </div>
+        <h2 id="auth-heading">Sign in to My Daily Life</h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;" id="auth-subtitle">
+          Welcome back! Sign in to access your workspace
+        </p>
+      </div>
+
+      <!-- =============== SIGN IN FORM =============== -->
+      <div id="auth-signin-form">
+        <div class="input-group" style="margin-bottom: 14px;">
+          <label class="auth-label">Username or Email</label>
+          <input type="text" id="signin-username" class="search-input auth-field" placeholder="Enter your username or email">
+        </div>
+        <div class="input-group" style="margin-bottom: 16px;">
+          <label class="auth-label">Password</label>
+          <input type="password" id="signin-password" class="search-input auth-field" placeholder="Enter your password">
+        </div>
+      </div>
+
+      <!-- =============== SIGN UP FORM =============== -->
+      <div id="auth-signup-form" style="display: none;">
+        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">First Name</label>
+            <input type="text" id="signup-first-name" class="search-input auth-field" placeholder="Abdul">
+          </div>
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Last Name</label>
+            <input type="text" id="signup-last-name" class="search-input auth-field" placeholder="Baque">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Date of Birth</label>
+            <input type="date" id="signup-dob" class="search-input auth-field" style="color-scheme: dark;">
+          </div>
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Profession</label>
+            <select id="signup-profession" class="search-input auth-field" style="appearance: auto; cursor: pointer;">
+              <option value="">Select...</option>
+              <option value="student">🎓 Student</option>
+              <option value="teacher">📚 Teacher</option>
+              <option value="engineer">⚙️ Engineer</option>
+              <option value="doctor">🩺 Doctor</option>
+              <option value="designer">🎨 Designer</option>
+              <option value="business">💼 Business</option>
+              <option value="freelancer">🚀 Freelancer</option>
+              <option value="other">🌐 Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Email</label>
+            <input type="email" id="signup-email" class="search-input auth-field" placeholder="you@example.com">
+          </div>
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Phone Number</label>
+            <input type="tel" id="signup-phone" class="search-input auth-field" placeholder="+91 9876543210">
+          </div>
+        </div>
+
+        <div class="input-group" style="margin-bottom: 12px;">
+          <label class="auth-label">Username</label>
+          <input type="text" id="signup-username" class="search-input auth-field" placeholder="Choose a unique username">
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Password</label>
+            <input type="password" id="signup-password" class="search-input auth-field" placeholder="Create password">
+          </div>
+          <div class="input-group" style="flex: 1;">
+            <label class="auth-label">Confirm Password</label>
+            <input type="password" id="signup-confirm-password" class="search-input auth-field" placeholder="Confirm password">
+          </div>
+        </div>
+      </div>
+
+      <!-- =============== OTP & 2FA VERIFICATION STEP (INLINE) =============== -->
+      <div id="auth-otp-step" style="display: none; text-align: center; margin-bottom: 16px;">
+        <div style="font-size: 36px; margin-bottom: 6px;">🔐</div>
+        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 4px; color: var(--text-primary);">Security Verification</h3>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;" id="auth-otp-desc">
+          Enter the 6-digit OTP code sent to your registered Email or Phone.
+        </p>
+
+        <!-- 6-digit OTP input box -->
+        <div class="input-group" style="margin-bottom: 14px; text-align: left;">
+          <label class="auth-label">6-Digit SMS / Email OTP Code</label>
+          <input type="text" id="inline-otp-input" maxlength="6" class="search-input auth-field" placeholder="Enter 6-digit OTP" style="text-align: center; font-size: 22px; letter-spacing: 6px; font-weight: bold; font-family: monospace; padding: 10px;">
+        </div>
+
+        <!-- 2FA Authenticator Code option -->
+        <div class="input-group" style="margin-bottom: 16px; text-align: left;">
+          <label class="auth-label">Google / Authy Authenticator App Code (Optional 2FA)</label>
+          <input type="text" id="inline-totp-input" maxlength="6" class="search-input auth-field" placeholder="Optional 6-digit 2FA code" style="text-align: center; font-size: 16px; letter-spacing: 3px; font-family: monospace;">
+        </div>
+
+        <button id="btn-verify-inline-otp" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; font-weight: 600; justify-content: center; margin-bottom: 10px;">
+          Verify OTP & Finish Sign Up
+        </button>
+
+        <div style="display: flex; justify-content: space-between; font-size: 13px;">
+          <a href="#" id="btn-resend-inline-otp" style="color: var(--accent-primary); text-decoration: none;">Resend OTP</a>
+          <a href="#" id="btn-back-inline-otp" style="color: var(--text-muted); text-decoration: none;">← Back</a>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button id="btn-auth-submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; font-weight: 600; justify-content: center; margin-bottom: 12px;">
+        <span class="btn-text" id="auth-btn-text">Sign In</span>
+      </button>
+
+      <!-- Google Sign In Option -->
+      <button id="btn-google-auth" class="btn" style="width: 100%; padding: 11px; font-size: 14px; font-weight: 500; justify-content: center; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); color: var(--text-primary); margin-bottom: 16px; gap: 8px;">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div style="text-align: center; font-size: 13px;">
+        <a href="#" id="btn-auth-toggle" style="color: var(--accent-primary); text-decoration: none;">Need an account? Sign up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTP Verification Modal -->
+  <div id="otp-modal" class="modal-overlay" style="display: none; z-index: 10000;">
+    <div class="auth-card" style="max-width: 420px; text-align: center;">
+      <div style="font-size: 40px; margin-bottom: 12px;">📩</div>
+      <h2 style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Enter Verification OTP</h2>
+      <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;" id="otp-target-desc">
+        We sent a 6-digit OTP code to your registered contact.
+      </p>
+
+      <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 20px;" id="otp-inputs-container">
+        <input type="text" maxlength="1" class="search-input otp-digit" style="width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: bold; padding: 0;">
+        <input type="text" maxlength="1" class="search-input otp-digit" style="width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: bold; padding: 0;">
+        <input type="text" maxlength="1" class="search-input otp-digit" style="width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: bold; padding: 0;">
+        <input type="text" maxlength="1" class="search-input otp-digit" style="width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: bold; padding: 0;">
+        <input type="text" maxlength="1" class="search-input otp-digit" style="width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: bold; padding: 0;">
+        <input type="text" maxlength="1" class="search-input otp-digit" style="width: 44px; height: 50px; text-align: center; font-size: 20px; font-weight: bold; padding: 0;">
+      </div>
+
+      <button id="btn-otp-verify" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; font-weight: 600; justify-content: center; margin-bottom: 14px;">
+        Verify & Continue
+      </button>
+
+      <div style="display: flex; justify-content: space-between; font-size: 13px;">
+        <a href="#" id="btn-otp-resend" style="color: var(--accent-primary); text-decoration: none;">Resend OTP</a>
+        <a href="#" id="btn-otp-cancel" style="color: var(--text-muted); text-decoration: none;">Cancel</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Floating Background Orbs -->
+  <div class="ambient-orbs">
+    <div class="ambient-orb"></div>
+    <div class="ambient-orb"></div>
+    <div class="ambient-orb"></div>
+  </div>
+
+  <div class="app-layout">
+    
+    <!-- Left Navigation Sidebar (Inspired by Reference Images) -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-icon" style="background: none; box-shadow: none;">
+          <img src="./logo.png" alt="Logo" style="width: 100%; height: 100%; border-radius: 6px;">
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">My Daily Life</span>
+          <span class="brand-subtitle">Workspace</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">DISCOVER</div>
+        <a href="#" class="nav-item">
+          <i data-lucide="layout-dashboard" class="lucide-icon"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i data-lucide="calendar" class="lucide-icon"></i>
+          <span>Timetable</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i data-lucide="timer" class="lucide-icon"></i>
+          <span>Focus Timer</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i data-lucide="target" class="lucide-icon"></i>
+          <span>Habits</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i data-lucide="bar-chart-3" class="lucide-icon"></i>
+          <span>Reports</span>
+        </a>
+        <a href="#" class="nav-item" id="btn-sidebar-rewards">
+          <i data-lucide="store" class="lucide-icon" style="color: #eab308;"></i>
+          <span style="color: #eab308; font-weight: 600;">Rewards Store</span>
+        </a>
+
+        <div class="nav-section-title" style="margin-top: 18px;">WORKSPACE</div>
+        <a href="#" class="nav-item">
+          <i data-lucide="book-open" class="lucide-icon"></i>
+          <span>Knowledge</span>
+        </a>
+        <a href="#" class="nav-item active" id="btn-sidebar-board">
+          <i data-lucide="kanban" class="lucide-icon"></i>
+          <span>Actions / Board</span>
+          <span class="nav-badge">Live</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i data-lucide="git-branch" class="lucide-icon"></i>
+          <span>Workflows</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item btn-sidebar-action" id="btn-sidebar-db">
+          <i data-lucide="database" class="lucide-icon"></i>
+          <span>Database</span>
+        </button>
+        <button class="nav-item btn-sidebar-action" id="btn-sidebar-ai">
+          <i data-lucide="sparkles" class="lucide-icon" style="color:var(--accent-pink);"></i>
+          <span>AI Copilot</span>
+        </button>
+        <button class="nav-item btn-sidebar-action" id="btn-sidebar-settings">
+          <i data-lucide="settings" class="lucide-icon"></i>
+          <span>Settings</span>
+        </button>
+        <button class="nav-item btn-sidebar-action" id="btn-sidebar-logout" style="color: var(--priority-urgent);">
+          <i data-lucide="log-out" class="lucide-icon"></i>
+          <span>Log Out</span>
+        </button>
+        <div class="user-profile">
+          <div class="user-avatar-group">
+            <img src="./Me.jpeg" alt="User Avatar" class="profile-img" style="object-fit: cover;">
+            <div class="user-info">
+              <span class="user-name" id="sidebar-user-name">User</span>
+              <span class="user-role" id="sidebar-user-role">Member</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main class="main-content">
+      
+      <!-- Top Navigation & Action Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <button class="btn btn-icon btn-toggle-sidebar" id="btn-toggle-sidebar" title="Toggle Sidebar">
+            <i data-lucide="panel-left" class="lucide-icon"></i>
+          </button>
+          
+          <div class="breadcrumbs" id="dynamic-breadcrumbs">
+            <span class="breadcrumb-item" id="breadcrumb-parent-section" style="text-transform: capitalize;">Workspace</span>
+            <i data-lucide="chevron-right" class="lucide-icon breadcrumb-sep"></i>
+            <span class="breadcrumb-item active" id="breadcrumb-current-view">Dashboard</span>
+          </div>
+          
+          <div id="header-coin-balance" style="display: flex; align-items: center; background: rgba(250, 204, 21, 0.15); color: #eab308; padding: 4px 12px; border-radius: 12px; margin-left: 16px; font-size: 14px; font-weight: 600; border: 1px solid rgba(250, 204, 21, 0.3); cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('btn-sidebar-rewards').click();">
+            <span id="nav-coins">0</span> <span style="margin-left: 4px;">🪙</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-box">
+            <i data-lucide="search" class="lucide-icon"></i>
+            <input type="text" id="search-input" class="search-input" placeholder="Search tasks, descriptions, tags...">
+          </div>
+
+          <!-- Digital Clock -->
+          <div id="nav-digital-clock" style="font-family: monospace; font-size: 16px; font-weight: bold; color: var(--text-primary); margin-right: 16px; display: flex; align-items: center; letter-spacing: 1px;">
+             00:00 AM
+          </div>
+
+          <!-- Theme Switcher Toggle (Light / Dark) -->
+          <button class="btn btn-icon btn-theme-toggle" id="btn-theme-toggle" title="Toggle Light / Dark Theme">
+            <i data-lucide="sun" class="lucide-icon theme-icon-light"></i>
+            <i data-lucide="moon" class="lucide-icon theme-icon-dark"></i>
+          </button>
+
+          <!-- Database Sync Modal Button -->
+          <button class="btn" id="btn-open-db" title="Database Settings & Snapshot Backup">
+            <i data-lucide="database" class="lucide-icon"></i>
+            <span class="btn-text">Database</span>
+          </button>
+          
+          <!-- Top Right Profile Widget -->
+          <button class="btn btn-icon" id="btn-top-profile" style="margin-left: 12px; border-radius: 50%; padding: 4px; overflow: hidden; width: 40px; height: 40px;" title="View Profile">
+            <div id="top-profile-img" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-body); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+              <i data-lucide="user" class="lucide-icon"></i>
+            </div>
+          </button>
+
+          <!-- AI Assistant Drawer Button -->
+          <button class="btn btn-ai" id="btn-toggle-ai" title="Toggle AI Copilot Assistant">
+            <i data-lucide="sparkles" class="lucide-icon"></i>
+            <span class="btn-text">AI Copilot</span>
+          </button>
+
+          <!-- Primary New Task Action -->
+          <button class="btn btn-primary" id="btn-header-new-task">
+            <i data-lucide="plus" class="lucide-icon"></i>
+            <span>New Action</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Rewards Store View -->
+      <div id="view-store" class="app-view" style="display:none; overflow-y: auto; height: calc(100vh - 60px);">
+        <div class="dashboard-container">
+          <div class="dash-greeting">
+            <h1>Rewards Store 🎁</h1>
+            <p>Spend your hard-earned coins on exclusive app upgrades and customizations!</p>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-top: 24px;">
+            <!-- Left Column: Wallet & History -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+              <div class="widget-card">
+                <div class="widget-header">
+                  <div class="widget-title"><i data-lucide="wallet" class="lucide-icon" style="color: #eab308"></i> Your Wallet</div>
+                </div>
+                <div style="padding: 24px; text-align: center;">
+                  <div style="font-size: 48px; color: #eab308; font-weight: bold; line-height: 1;" id="store-wallet-coins">0</div>
+                  <div style="font-size: 14px; color: var(--text-muted); margin-top: 8px;">Coins Available</div>
+                  
+                  <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-around;">
+                    <div>
+                      <div style="font-size: 18px; font-weight: bold;" id="store-wallet-spent">0</div>
+                      <div style="font-size: 11px; color: var(--text-muted);">Coins Spent</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="widget-card" style="flex: 1;">
+                <div class="widget-header">
+                  <div class="widget-title"><i data-lucide="history" class="lucide-icon"></i> History</div>
+                </div>
+                <div id="store-history-list" style="padding: 12px; overflow-y: auto; max-height: 400px; display: flex; flex-direction: column; gap: 8px;">
+                  <!-- History items go here -->
+                </div>
+              </div>
+            </div>
+            
+            <!-- Right Column: The Store -->
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title"><i data-lucide="shopping-bag" class="lucide-icon" style="color: var(--accent-primary)"></i> Store Items</div>
+              </div>
+              <div style="padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;" id="store-items-grid">
+                
+                <!-- Avatar: Doctor -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: linear-gradient(135deg, #3b82f6, #60a5fa); display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 40px;">👨‍⚕️</span>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">Doctor Avatar</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A professional blue gradient avatar.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">100 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="avatar-doctor" data-price="100" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Avatar: Engineer -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: linear-gradient(135deg, #f59e0b, #fbbf24); display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 40px;">👷</span>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">Engineer Avatar</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A bright orange/yellow gradient avatar.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">100 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="avatar-engineer" data-price="100" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Avatar: Student -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: linear-gradient(135deg, #10b981, #34d399); display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 40px;">🎒</span>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">Student Avatar</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A fresh green gradient avatar.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">100 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="avatar-student" data-price="100" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Avatar: VIP Galaxy -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: #000; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    <div class="avatar-animated-galaxy" style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                      <span class="emoji-inner" style="font-size: 24px;">🌌</span>
+                    </div>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">VIP Galaxy Avatar</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A stunning, animated spinning galaxy avatar.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">400 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="avatar-animated-galaxy" data-price="400" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Avatar: VIP Matrix -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: #000; display: flex; align-items: center; justify-content: center;">
+                    <div class="avatar-animated-matrix" style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                      <span style="font-size: 24px;">💻</span>
+                    </div>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">VIP Matrix Avatar</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A pulsating, glowing hacker green avatar.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">500 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="avatar-animated-matrix" data-price="500" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Username: VIP Neon -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: #171717; display: flex; align-items: center; justify-content: center;">
+                    <span class="username-neon" style="font-size: 24px; font-weight: bold;">User Name</span>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">VIP Neon Name</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">Make your dashboard name glow with pink and blue neon!</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">300 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="username-neon" data-price="300" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Username: VIP Hacker -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: #000; display: flex; align-items: center; justify-content: center;">
+                    <span class="username-hacker" style="font-size: 22px; font-weight: bold;">@hacker_man</span>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">VIP Hacker Name</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">Transform your name into glowing terminal text.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">400 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="username-hacker" data-price="400" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Theme: Sunset Glow -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: linear-gradient(135deg, #f97316, #ec4899); display: flex; align-items: center; justify-content: center;">
+                    <i data-lucide="palette" class="lucide-icon" style="color: white; width: 32px; height: 32px;"></i>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">Sunset Glow Theme</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A warm, vibrant theme replacing the default accents.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">300 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="theme-sunset" data-price="300" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Theme: Forest Mint -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: linear-gradient(135deg, #10b981, #06b6d4); display: flex; align-items: center; justify-content: center;">
+                    <i data-lucide="palette" class="lucide-icon" style="color: white; width: 32px; height: 32px;"></i>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">Forest Mint Theme</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A cool, refreshing green/teal theme.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">300 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="theme-forest" data-price="300" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Badge: VIP Gold -->
+                <div class="store-item" style="border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column;">
+                  <div style="height: 100px; background: #262626; display: flex; align-items: center; justify-content: center;">
+                    <i data-lucide="crown" class="lucide-icon" style="color: #eab308; width: 40px; height: 40px;"></i>
+                  </div>
+                  <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 15px;">VIP Gold Crown</h3>
+                    <p style="margin: 0 0 16px 0; font-size: 12px; color: var(--text-muted); flex: 1;">A golden crown badge displayed next to your name.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span style="font-weight: bold; color: #eab308;">200 🪙</span>
+                      <button class="btn btn-primary btn-buy" onclick="if(window.app && window.app.dashboard) window.app.dashboard.buyItem(this);" data-item-id="badge-vip" data-price="200" style="padding: 6px 12px; font-size: 13px;">Buy</button>
+                    </div>
+                  </div>
+                </div>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile View (Instagram Style) -->
+      <div id="view-profile" class="app-view" style="display: none; padding: 32px; max-width: 800px; margin: 0 auto; color: var(--text-primary);">
+        
+        <!-- Profile Header Area -->
+        <div style="display: flex; gap: 48px; margin-bottom: 48px; align-items: flex-start; padding-bottom: 32px; border-bottom: 1px solid var(--border-subtle);">
+          
+          <!-- Profile Picture (Left) -->
+          <div style="flex-shrink: 0;">
+            <div id="profile-page-img" style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); padding: 3px; cursor: pointer;" title="Upload new picture">
+              <div id="profile-page-img-inner" style="width: 100%; height: 100%; border-radius: 50%; background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 60px; overflow: hidden;">
+                👨‍⚕️
+              </div>
+            </div>
+          </div>
+          
+          <!-- Profile Info (Right) -->
+          <div style="flex-grow: 1;">
+            
+            <!-- Row 1: Username & Action -->
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+              <h2 id="profile-page-username" style="font-size: 20px; font-weight: normal; margin: 0; margin-right: 8px;">abdul.baque005@gmail.com</h2>
+              <button class="btn" id="btn-edit-profile" onclick="if(window.app && window.app.dashboard) window.app.dashboard.openEditProfile();" style="background: var(--bg-body); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 12px; font-weight: 500; font-size: 13px;">Edit Profile</button>
+              <button class="btn" id="btn-find-friends" style="background: var(--bg-body); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 12px; font-weight: 500; font-size: 13px;">Find Friends</button>
+              <button class="btn btn-primary" id="btn-new-post" style="border-radius: 8px; padding: 6px 12px; font-weight: 500; font-size: 13px;">[+] New Post</button>
+            </div>
+            
+            <div style="display: flex; gap: 32px; margin-bottom: 24px; font-size: 16px;">
+              <div><strong id="profile-posts-count">0</strong> tasks</div>
+              <div><strong id="profile-followers-count">0</strong> followers</div>
+              <div><strong id="profile-friends-count">0</strong> following</div>
+            </div>
+            
+            <!-- Row 3: Bio -->
+            <div style="font-size: 14px; line-height: 1.5;">
+              <strong id="profile-page-name" style="display: block; margin-bottom: 4px;">Abdul Baque</strong>
+              <div id="profile-page-bio" style="margin-bottom: 4px;">Building the future. Love coding and organizing life!</div>
+              <div style="color: var(--text-muted); margin-bottom: 8px;">🎂 <span id="profile-page-dob">January 1, 2000</span></div>
+              <div id="profile-page-socials" style="display: flex; gap: 12px; margin-top: 12px;">
+                <a href="#" style="color: var(--accent-blue); text-decoration: none;"><i data-lucide="twitter" style="width: 18px; height: 18px;"></i></a>
+                <a href="#" style="color: var(--accent-pink); text-decoration: none;"><i data-lucide="instagram" style="width: 18px; height: 18px;"></i></a>
+                <a href="#" style="color: #0077b5; text-decoration: none;"><i data-lucide="linkedin" style="width: 18px; height: 18px;"></i></a>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        
+        <!-- Profile Content Tabs (Mock) -->
+        <div style="display: flex; justify-content: center; gap: 48px; border-top: 1px solid var(--border-subtle); margin-top: -33px; padding-top: 16px;">
+          <div style="border-top: 1px solid var(--text-primary); margin-top: -17px; padding-top: 16px; font-size: 12px; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <i data-lucide="grid" style="width: 12px; height: 12px;"></i> POSTS
+          </div>
+          <div style="color: var(--text-muted); font-size: 12px; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <i data-lucide="bookmark" style="width: 12px; height: 12px;"></i> SAVED
+          </div>
+        </div>
+        
+        <!-- Posts Grid -->
+        <div id="profile-posts-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 24px;">
+           <!-- Dynamic Posts Rendered Here -->
+        </div>
+      </div>
+
+      <!-- Edit Profile Modal Overlay -->
+      <div id="modal-edit-profile" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; pointer-events: auto; opacity: 1;">
+        <div style="background: var(--bg-body); border-radius: 12px; width: 400px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 1px solid var(--border-subtle);">
+          <h3 style="margin: 0 0 20px 0; font-size: 18px; text-align: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">Edit Profile</h3>
+          
+          <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+             <div id="edit-profile-img-preview" style="width: 80px; height: 80px; border-radius: 50%; background: var(--bg-card); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; border: 2px solid var(--border-subtle);">
+               👤
+             </div>
+             <label for="profile-pic-upload" style="color: var(--accent-blue); font-weight: bold; cursor: pointer; font-size: 14px;">Change Profile Photo</label>
+             <input type="file" id="profile-pic-upload" accept="image/*" style="display: none;">
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px; display: block;">Username</label>
+            <input type="text" id="edit-profile-username" class="search-input" style="width: 100%; border: 1px solid var(--border-subtle); padding: 8px; border-radius: 6px;" placeholder="Unique username">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px; display: block;">Name</label>
+            <input type="text" id="edit-profile-name" class="search-input" style="width: 100%; border: 1px solid var(--border-subtle); padding: 8px; border-radius: 6px;" placeholder="Full Name">
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px; display: block;">Bio</label>
+            <textarea id="edit-profile-bio" class="search-input" style="width: 100%; border: 1px solid var(--border-subtle); padding: 8px; border-radius: 6px; resize: vertical; min-height: 60px;" placeholder="Write a short bio..."></textarea>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px; display: block;">Date of Birth</label>
+            <input type="date" id="edit-profile-dob" class="search-input" style="width: 100%; border: 1px solid var(--border-subtle); padding: 8px; border-radius: 6px;">
+          </div>
+          
+          <div style="display: flex; gap: 12px; margin-top: 24px;">
+             <button id="btn-cancel-edit-profile" class="btn" style="flex: 1; justify-content: center; background: var(--bg-card); border: 1px solid var(--border-subtle);" onclick="document.getElementById('modal-edit-profile').style.display='none';">Cancel</button>
+             <button id="btn-save-edit-profile" class="btn btn-primary" onclick="if(window.app && window.app.dashboard) window.app.dashboard.saveEditProfile();" style="flex: 1; justify-content: center;">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Confirmation / Alert Modal -->
+      <div id="modal-custom-alert" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center; pointer-events: auto; opacity: 1;">
+        <div style="background: var(--bg-body); border-radius: 16px; width: 360px; padding: 32px; box-shadow: 0 24px 48px rgba(0,0,0,0.6); border: 1px solid var(--border-subtle); text-align: center;">
+          <div id="custom-alert-icon" style="font-size: 48px; margin-bottom: 16px;">✨</div>
+          <h3 id="custom-alert-title" style="margin: 0 0 12px 0; font-size: 20px; font-weight: bold;">Confirmation</h3>
+          <p id="custom-alert-message" style="margin: 0 0 24px 0; font-size: 14px; color: var(--text-muted); line-height: 1.5;">Do you want to proceed?</p>
+          <div id="custom-alert-buttons" style="display: flex; gap: 12px; justify-content: center;">
+            <button id="btn-custom-alert-cancel" class="btn" style="flex: 1; justify-content: center; background: var(--bg-card); border: 1px solid var(--border-subtle); font-weight: 600;">Cancel</button>
+            <button id="btn-custom-alert-confirm" class="btn btn-primary" style="flex: 1; justify-content: center; font-weight: 600; background: linear-gradient(135deg, #3b82f6, #8b5cf6);">Yes, Redeem</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Board View -->
+      <div id="view-board" class="app-view active">
+        <!-- Sprint Title & Workspace Meta Bar (Matching Ref Images) -->
+        <section class="meta-toolbar">
+        <div class="meta-title-group">
+          <h1 class="sprint-title">All Sprints</h1>
+          <button class="btn btn-icon star-btn" title="Star Project"><i data-lucide="star" class="lucide-icon"></i></button>
+        </div>
+
+        <div class="meta-controls">
+          <div class="filter-pill-group" id="time-filters">
+            <button class="filter-pill" data-time="yesterday">Yesterday</button>
+            <button class="filter-pill active" data-time="today">Today</button>
+            <button class="filter-pill" data-time="upcoming">Upcoming</button>
+            <button class="filter-pill" data-time="all">All Sprints</button>
+          </div>
+
+          <div class="filter-pill-group" id="priority-filters">
+            <button class="filter-pill active" data-priority="ALL">All Priorities</button>
+            <button class="filter-pill" data-priority="urgent">🔴 Urgent</button>
+            <button class="filter-pill" data-priority="high">🟡 High</button>
+            <button class="filter-pill" data-priority="medium">🔵 Medium</button>
+            <button class="filter-pill" data-priority="low">🟢 Low</button>
+          </div>
+
+          <!-- Database Sync Live Indicator -->
+          <div id="db-sync-indicator" class="db-status-pill" title="Real-time IndexedDB persistence active">
+            <div class="status-dot"></div>
+            <span>IndexedDB Active</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Kanban Canvas -->
+      <section class="board-container">
+        <div id="kanban-canvas" class="kanban-canvas">
+          <!-- Dynamically populated by board.js -->
+        </div>
+      </section>
+      </div> <!-- End view-board -->
+
+      <!-- Dashboard View -->
+      <div id="view-dashboard" class="app-view" style="display:none; overflow-y: auto; height: calc(100vh - 60px);">
+        <div class="dashboard-container">
+
+          <!-- Greeting Banner -->
+          <div class="dash-greeting">
+            <h1 id="dash-greeting-text">Good Evening, Abdul 🌙</h1>
+            <p id="dash-greeting-sub">You have a productive day ahead. Let's make it count!</p>
+            <div class="greeting-quote" id="dash-quote">"The secret of getting ahead is getting started." — Mark Twain</div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="dash-stats-row">
+            <div class="stat-card">
+              <div class="stat-icon purple"><i data-lucide="list-checks" class="lucide-icon"></i></div>
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i data-lucide="check-circle-2" class="lucide-icon"></i></div>
+              <div class="stat-value" id="stat-done">0</div>
+              <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon pink"><i data-lucide="flame" class="lucide-icon"></i></div>
+              <div class="stat-value" id="stat-streak">0%</div>
+              <div class="stat-label">Productivity</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon cyan"><i data-lucide="timer" class="lucide-icon"></i></div>
+              <div class="stat-value" id="stat-focus">0m</div>
+              <div class="stat-label">Focus Time</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background: rgba(234, 179, 8, 0.2); color: #eab308;"><i data-lucide="coins" class="lucide-icon"></i></div>
+              <div class="stat-value" id="stat-coins" style="color: #eab308;">0</div>
+              <div class="stat-label">Total Coins</div>
+            </div>
+          </div>
+
+          <!-- Widgets Grid -->
+          <div class="dash-widgets-grid">
+
+            <!-- Pomodoro Timer Widget -->
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title"><i data-lucide="timer" class="lucide-icon" style="width:18px;height:18px;color:var(--accent-pink)"></i> Focus Timer</div>
+              </div>
+              <div class="pomodoro-body">
+                <div class="pomodoro-ring-wrap">
+                  <svg width="160" height="160" viewBox="0 0 160 160">
+                    <defs>
+                      <linearGradient id="pomGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#8b5cf6" />
+                        <stop offset="100%" stop-color="#ec4899" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="pomodoro-ring-bg" cx="80" cy="80" r="70" />
+                    <circle class="pomodoro-ring-fg" id="pomo-ring" cx="80" cy="80" r="70"
+                      stroke-dasharray="439.82" stroke-dashoffset="0" />
+                  </svg>
+                  <div class="pomodoro-time-display">
+                    <span class="pomo-time" id="pomo-time">25:00</span>
+                    <span class="pomo-label" id="pomo-label">Focus</span>
+                  </div>
+                </div>
+                <div class="pomodoro-controls">
+                  <button class="pomo-btn active" id="pomo-start">Start</button>
+                  <button class="pomo-btn" id="pomo-reset">Reset</button>
+                  <button class="pomo-btn" id="pomo-break">Break</button>
+                </div>
+
+                <!-- Direct Focus & Break Duration Customizer -->
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; flex-wrap: wrap; justify-content: center;">
+                  <span style="color: var(--text-muted); font-size: 12px;">Focus:</span>
+                  <input type="number" id="pomo-custom-focus" min="1" max="180" value="25" style="width: 60px; padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-column); color: var(--text-primary); text-align: center; font-size: 13px; font-weight: 600;">
+                  <span style="color: var(--text-muted); font-size: 12px;">m</span>
+                  
+                  <span style="color: var(--text-muted); font-size: 12px; margin-left: 6px;">Break:</span>
+                  <input type="number" id="pomo-custom-break" min="1" max="60" value="5" style="width: 55px; padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-column); color: var(--text-primary); text-align: center; font-size: 13px; font-weight: 600;">
+                  <span style="color: var(--text-muted); font-size: 12px;">m</span>
+
+                  <button id="btn-apply-pomo-custom" class="btn btn-primary" style="padding: 4px 12px; font-size: 12px;">Set</button>
+                </div>
+
+                <!-- Quick Presets -->
+                <div style="display: flex; gap: 6px; margin-top: 4px;">
+                  <button class="pomo-preset-btn" data-mins="15">15m</button>
+                  <button class="pomo-preset-btn" data-mins="20">20m</button>
+                  <button class="pomo-preset-btn" data-mins="25">25m</button>
+                  <button class="pomo-preset-btn" data-mins="45">45m</button>
+                  <button class="pomo-preset-btn" data-mins="60">60m</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Today's Schedule Widget -->
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title"><i data-lucide="calendar-clock" class="lucide-icon" style="width:18px;height:18px;color:#06b6d4"></i> Today's Schedule</div>
+              </div>
+              <div class="schedule-list" id="dash-schedule">
+                <div class="schedule-empty">No scheduled tasks for today yet. Add tasks with a time!</div>
+              </div>
+            </div>
+
+            <!-- Rewards & Streaks Widget -->
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title"><i data-lucide="award" class="lucide-icon" style="width:18px;height:18px;color:#eab308"></i> Rewards & Streak</div>
+              </div>
+              <div class="rewards-body" style="padding: 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-around; margin-bottom: 20px;">
+                  <div style="text-align: center;">
+                    <div style="font-size: 24px; color: #eab308; font-weight: bold; margin-bottom: 4px;" id="widget-streak">0 🔥</div>
+                    <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Daily Streak</div>
+                  </div>
+                  <div style="width: 1px; height: 40px; background: var(--border-subtle);"></div>
+                  <div style="text-align: center;">
+                    <div style="font-size: 24px; color: #eab308; font-weight: bold; margin-bottom: 4px;" id="widget-coins">0 🪙</div>
+                    <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Total Coins</div>
+                  </div>
+                </div>
+
+                <!-- Calendar Heatmap -->
+                <div style="margin-bottom: 16px;">
+                  <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between;">
+                    <span>Activity Calendar</span>
+                    <span id="activity-stats">0 Logins</span>
+                  </div>
+                  <div id="streak-calendar" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;">
+                    <!-- Calendar days will be injected here by JS -->
+                  </div>
+                </div>
+
+                <div style="font-size: 13px; color: var(--text-secondary); background: rgba(234, 179, 8, 0.1); padding: 12px; border-radius: var(--radius-sm); border: 1px dashed rgba(234, 179, 8, 0.3);">
+                  <div style="margin-bottom: 8px; font-weight: bold; color: #eab308;">How to earn coins:</div>
+                  <ul style="padding-left: 16px; margin: 0; line-height: 1.6;">
+                    <li>Login Streak (1-2 days): <strong style="color:var(--text-primary);">+1 Coin/day</strong></li>
+                    <li>Login Streak (3-6 days): <strong style="color:var(--text-primary);">+2 Coins/day</strong></li>
+                    <li>Login Streak (7+ days): <strong style="color:var(--text-primary);">+3 Coins/day</strong></li>
+                    <li>Milestone Bonuses: <strong style="color:var(--text-primary);">3d(+10), 7d(+25), 14d(+50), 30d(+150)</strong></li>
+                    <li>Low / Med Tasks: <strong style="color:var(--text-primary);">+10 to +15 Coins</strong></li>
+                    <li>High / Urgent Tasks: <strong style="color:var(--text-primary);">+20 Coins</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Habit Tracker Widget -->
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title"><i data-lucide="target" class="lucide-icon" style="width:18px;height:18px;color:#10b981"></i> Daily Habits</div>
+                <button class="btn btn-icon" id="btn-add-habit" title="Add Custom Habit" style="width:28px;height:28px;"><i data-lucide="plus" class="lucide-icon"></i></button>
+              </div>
+              <div id="add-habit-form" style="display: none; gap: 8px; margin-bottom: 12px;">
+                <input type="text" id="habit-emoji-input" placeholder="⚡" value="✨" style="width: 45px; padding: 6px; text-align: center; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-column); font-size: 14px;">
+                <input type="text" id="habit-name-input" placeholder="New habit name..." style="flex: 1; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-column); color: var(--text-primary); font-size: 13px;">
+                <button class="btn btn-primary" id="btn-save-habit" style="padding: 6px 12px; font-size: 12px;">Add</button>
+              </div>
+              <div class="habit-list" id="dash-habits">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Quick Journal Widget -->
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title"><i data-lucide="book-heart" class="lucide-icon" style="width:18px;height:18px;color:var(--accent-primary)"></i> Quick Journal</div>
+              </div>
+              <div class="journal-body">
+                <textarea class="journal-textarea" id="journal-input" placeholder="How was your day? What are you grateful for? Jot down your thoughts..."></textarea>
+                <div class="journal-footer">
+                  <span class="journal-date" id="journal-date"></span>
+                  <button class="journal-save-btn" id="journal-save">Save Entry</button>
+                </div>
+                <div class="journal-entries" id="journal-entries">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Timetable View -->
+      <div id="view-timetable" class="app-view" style="display:none; padding: 20px; overflow-y: auto; height: calc(100vh - 60px);">
+        <!-- Animated background orbs specific to timetable -->
+        <div class="timetable-wrapper">
+          <div class="bg-orb bg-orb-1"></div>
+          <div class="bg-orb bg-orb-2"></div>
+          <div class="bg-orb bg-orb-3"></div>
+
+          <!-- Header -->
+          <header class="app-header">
+              <div class="header-badge">Weekly Planner</div>
+              <h1>My Schedule</h1>
+              <p class="header-subtitle">Daily routine &amp; college classes — 12-hour format</p>
+          </header>
+
+          <!-- ===== NOW DASHBOARD ===== -->
+          <section class="dashboard" id="dashboard">
+              <div class="dash-left">
+                  <div class="dash-date" id="dash-date"></div>
+                  <div class="dash-clock" id="dash-clock"></div>
+              </div>
+              <div class="dash-cards">
+                  <div class="dash-card dash-now" id="dash-now">
+                      <div class="dash-card-label">RIGHT NOW</div>
+                      <div class="dash-card-title" id="dash-now-title">—</div>
+                      <div class="dash-card-time" id="dash-now-time"></div>
+                  </div>
+                  <div class="dash-card dash-next" id="dash-next">
+                      <div class="dash-card-label">UP NEXT</div>
+                      <div class="dash-card-title" id="dash-next-title">—</div>
+                      <div class="dash-card-time" id="dash-next-time"></div>
+                  </div>
+              </div>
+          </section>
+
+          <!-- ===== MOTIVATIONAL QUOTE ===== -->
+          <section class="quote-section" id="quote-section">
+              <div class="quote-icon">"</div>
+              <blockquote class="quote-text" id="quote-text"></blockquote>
+              <div class="quote-author" id="quote-author"></div>
+              <button class="quote-refresh" id="quote-refresh" title="New quote">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="23 4 23 10 17 10"></polyline>
+                      <polyline points="1 20 1 14 7 14"></polyline>
+                      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+              </button>
+          </section>
+
+          <!-- ===== CATEGORY LEGEND (clickable filter) ===== -->
+          <div class="legend" id="legend"></div>
+
+          <!-- ===== TIMETABLE ===== -->
+          <div class="timetable-container" id="timetable-container">
+              <!-- Day selector tabs (mobile) -->
+              <div class="day-selector" id="day-selector"></div>
+              <div class="timetable-scroll" id="timetable-scroll">
+                  <!-- Rendered by JS -->
+              </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generic Coming Soon View -->
+      <div id="view-coming-soon" class="app-view" style="display:none; padding: 60px 40px; text-align: center;">
+        <i data-lucide="hammer" class="lucide-icon" style="font-size: 48px; color: var(--text-muted); margin-bottom: 24px;"></i>
+        <h2 style="color: var(--text-primary); font-family: var(--font-display); margin-bottom: 12px;">View Under Construction</h2>
+        <p style="color: var(--text-secondary); max-width: 400px; margin: 0 auto; line-height: 1.6;">This section of the workspace is currently being built. Check back soon for exciting new features!</p>
+      </div>
+
+      <!-- Roadmap View -->
+      <div id="view-roadmap" class="app-view" style="display:none; padding: 40px;">
+        <h1 class="sprint-title" style="margin-bottom: 24px;">Product Roadmap</h1>
+        <div id="roadmap-container" style="display: flex; flex-direction: column; gap: 20px;">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Horizon View -->
+      <div id="view-horizon" class="app-view" style="display:none; padding: 40px;">
+        <h1 class="sprint-title" style="margin-bottom: 24px;">Horizon Planning</h1>
+        <div id="horizon-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+           <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Reports View -->
+      <div id="view-reports" class="app-view" style="display:none; padding: 40px;">
+        <h1 class="sprint-title" style="margin-bottom: 24px;">Analytics & Reports</h1>
+        <div class="card" style="padding: 40px; display: flex; flex-direction: column;">
+           <h3 style="margin-bottom: 24px; color: var(--text-secondary);">Task Distribution</h3>
+           <div id="reports-chart" style="display: flex; align-items: flex-end; gap: 24px; height: 250px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
+              <!-- Dynamically populated -->
+           </div>
+           <div id="reports-labels" style="display: flex; gap: 24px; margin-top: 12px; font-size: 12px; color: var(--text-muted); font-weight: bold; text-align: center;">
+              <!-- Dynamically populated -->
+           </div>
+        </div>
+      </div>
+
+      <!-- Knowledge View -->
+      <div id="view-knowledge" class="app-view" style="display:none; padding: 0; height: 100vh; overflow: hidden;">
+        <div style="display: flex; height: 100%;">
+          <!-- Sidebar for Notes -->
+          <div style="width: 300px; border-right: 1px solid var(--border-subtle); background: var(--bg-panel); display: flex; flex-direction: column;">
+            <div style="padding: 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+              <h2 style="font-size: 18px;">Knowledge Base</h2>
+              <button id="btn-new-note" class="btn btn-primary" style="padding: 6px 12px; font-size: 14px;"><i data-lucide="plus" style="width:16px; height:16px;"></i></button>
+            </div>
+            <div id="knowledge-list" style="flex: 1; overflow-y: auto; padding: 12px;">
+              <!-- Dynamically populated list of notes -->
+            </div>
+          </div>
+          <!-- Editor Area -->
+          <div style="flex: 1; display: flex; flex-direction: column; background: var(--bg-body);">
+             <div id="knowledge-empty-state" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted);">
+               <i data-lucide="file-text" style="width: 64px; height: 64px; margin-bottom: 16px;"></i>
+               <h3>Select a note or create a new one</h3>
+             </div>
+             <div id="knowledge-editor-view" style="display: none; flex-direction: column; height: 100%;">
+               <div style="padding: 20px; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 16px;">
+                 <input type="text" id="knowledge-title" style="flex: 1; font-size: 24px; font-weight: bold; background: transparent; border: none; color: var(--text-primary); outline: none;" placeholder="Note Title">
+                 <button id="btn-save-note" class="btn btn-primary">Save Note</button>
+                 <button id="btn-delete-note" class="btn btn-secondary" style="color: var(--accent-red); border-color: var(--accent-red);">Delete</button>
+               </div>
+               <textarea id="knowledge-content" style="flex: 1; padding: 24px; font-size: 16px; background: transparent; border: none; color: var(--text-primary); resize: none; outline: none;" placeholder="Start writing in Markdown..."></textarea>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflows View -->
+      <div id="view-workflows" class="app-view" style="display:none; padding: 40px;">
+        <h1 class="sprint-title" style="margin-bottom: 24px;">Automated Workflows</h1>
+        <div class="card" style="padding: 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+           <div>
+             <h4 style="margin-bottom: 4px;">When task is marked Done</h4>
+             <p style="color: var(--text-secondary); font-size: 13px;">Move to Archive after 7 days</p>
+           </div>
+           <input type="checkbox" checked style="accent-color: var(--accent-primary);">
+        </div>
+        <div class="card" style="padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+           <div>
+             <h4 style="margin-bottom: 4px;">If Priority is Urgent</h4>
+             <p style="color: var(--text-secondary); font-size: 13px;">Send Slack Notification</p>
+           </div>
+           <input type="checkbox" checked style="accent-color: var(--accent-primary);">
+        </div>
+      </div>
+
+      <!-- Find Friends Modal Overlay -->
+      <div id="modal-find-friends" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; pointer-events: auto; opacity: 1;">
+        <div style="background: var(--bg-body); border-radius: 12px; width: 450px; max-height: 80vh; display: flex; flex-direction: column; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 1px solid var(--border-subtle);">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 16px;">
+            <h3 style="margin: 0; font-size: 18px;">Find Friends</h3>
+            <button id="btn-close-find-friends" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer;"><i data-lucide="x"></i></button>
+          </div>
+          <div id="friends-list-container" style="flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
+             <!-- Dynamic list of users here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- New Post Modal Overlay -->
+      <div id="modal-new-post" class="modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; pointer-events: auto; opacity: 1;">
+        <div style="background: var(--bg-body); border-radius: 12px; width: 400px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 1px solid var(--border-subtle);">
+          <h3 style="margin: 0 0 20px 0; font-size: 18px; text-align: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">New Post</h3>
+          
+          <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+             <div id="new-post-img-preview" style="width: 100%; height: 200px; background: var(--bg-card); margin-bottom: 12px; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; border: 1px dashed var(--border-subtle); border-radius: 8px;">
+               📸
+             </div>
+             <label for="post-pic-upload" style="color: var(--accent-blue); font-weight: bold; cursor: pointer; font-size: 14px;">Select Photo</label>
+             <input type="file" id="post-pic-upload" accept="image/*" style="display: none;">
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted); margin-bottom: 4px; display: block;">Caption</label>
+            <textarea id="new-post-caption" class="search-input" style="width: 100%; border: 1px solid var(--border-subtle); padding: 8px; border-radius: 6px; resize: vertical; min-height: 60px;" placeholder="Write a caption..."></textarea>
+          </div>
+          
+          <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+            <button id="btn-cancel-new-post" class="btn" style="background: transparent; border: 1px solid var(--border-subtle);">Cancel</button>
+            <button id="btn-save-new-post" class="btn btn-primary">Share Post</button>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+      <div class="modal-card" style="max-width: 520px; width: 90%;">
+        <div class="modal-header">
+          <h2 class="modal-title"><i data-lucide="settings" class="lucide-icon" style="width:20px;height:20px;margin-right:8px;"></i> Settings</h2>
+          <button class="btn btn-icon" id="btn-close-settings"><i data-lucide="x" class="lucide-icon"></i></button>
+        </div>
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 24px; max-height: 70vh; overflow-y: auto;">
+
+          <!-- Profile & Account Section -->
+          <div>
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">Profile & Security</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Display Name</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">The name shown in greetings</div>
+                </div>
+                <input type="text" id="settings-display-name" class="search-input" style="width: 160px; padding: 8px 12px; font-size: 13px; background: var(--bg-input); text-align: right;">
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Email Verification</div>
+                  <div style="font-size: 12px; color: var(--text-muted);" id="settings-email-status">Verify via OTP code</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="badge-email-verified" class="badge" style="background: rgba(34,197,94,0.15); color: #22c55e; padding: 4px 8px; border-radius: 4px; font-size: 11px; display: none;">Verified ✓</span>
+                  <button id="btn-verify-email" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Send OTP</button>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Phone Number</div>
+                  <div style="font-size: 12px; color: var(--text-muted);" id="settings-phone-status">Add & verify phone number</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <input type="tel" id="settings-phone-input" class="search-input" placeholder="+91 9876543210" style="width: 130px; padding: 6px 10px; font-size: 12px; background: var(--bg-input);">
+                  <span id="badge-phone-verified" class="badge" style="background: rgba(34,197,94,0.15); color: #22c55e; padding: 4px 8px; border-radius: 4px; font-size: 11px; display: none;">Verified ✓</span>
+                  <button id="btn-verify-phone" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Verify OTP</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Focus Timer Section -->
+          <div>
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">Focus Timer</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Focus Duration</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">How long each focus session lasts</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <input type="number" id="settings-focus-mins" class="search-input" min="1" max="120" style="width: 70px; padding: 8px 12px; font-size: 13px; background: var(--bg-input); text-align: center;">
+                  <span style="font-size: 13px; color: var(--text-muted);">mins</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Break Duration</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">How long each break lasts</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <input type="number" id="settings-break-mins" class="search-input" min="1" max="60" style="width: 70px; padding: 8px 12px; font-size: 13px; background: var(--bg-input); text-align: center;">
+                  <span style="font-size: 13px; color: var(--text-muted);">mins</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Section -->
+          <div>
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">Notifications & Reminders</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Task Due Reminders</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">Get notified before a task is due</div>
+                </div>
+                <input type="checkbox" id="settings-due-reminders" style="accent-color: var(--accent-primary); width: 18px; height: 18px;">
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Reminder Time</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">Minutes before due to remind</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <input type="number" id="settings-reminder-mins" class="search-input" min="1" max="60" style="width: 70px; padding: 8px 12px; font-size: 13px; background: var(--bg-input); text-align: center;">
+                  <span style="font-size: 13px; color: var(--text-muted);">mins</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Focus Timer Alert</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">Pop-up alert when timer ends</div>
+                </div>
+                <input type="checkbox" id="settings-timer-alert" style="accent-color: var(--accent-primary); width: 18px; height: 18px;">
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--bg-column); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div style="font-size: 14px; font-weight: 500; color: var(--text-primary);">Sound Alerts</div>
+                  <div style="font-size: 12px; color: var(--text-muted);">Play a sound for notifications</div>
+                </div>
+                <input type="checkbox" id="settings-sound-alerts" style="accent-color: var(--accent-primary); width: 18px; height: 18px;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Button -->
+          <button class="btn btn-primary" id="btn-save-settings" style="width: 100%; padding: 12px; font-size: 14px; font-weight: 600; justify-content: center;">
+            <i data-lucide="check" class="lucide-icon" style="width:16px;height:16px;margin-right:8px;"></i> Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Copilot Side Drawer -->
+    <aside id="ai-drawer" class="ai-drawer collapsed">
+      <div class="ai-drawer-header">
+        <div class="ai-title">
+          <i data-lucide="sparkles" class="lucide-icon ai-sparkle-icon"></i>
+          <span>AI Copilot</span>
+          <span style="font-size: 10px; background: linear-gradient(135deg, #8b5cf6, #ec4899); padding: 2px 8px; border-radius: 10px; margin-left: 6px; font-weight: 600; letter-spacing: 0.5px;">GEMINI</span>
+        </div>
+        <button class="btn btn-icon" id="btn-close-ai"><i data-lucide="x" class="lucide-icon"></i></button>
+      </div>
+
+      <div id="ai-chat-messages" class="ai-chat-messages">
+        <div class="chat-bubble ai">
+          🤖 Hi! I'm your <strong>AI Copilot</strong> powered by <strong>Gemini</strong>.<br><br>
+          I can do <em>anything</em> — just talk to me naturally:<br>
+          • <em>"Rename my Read Book task to Study Physics"</em><br>
+          • <em>"Move homework to done"</em><br>
+          • <em>"Set time for cooking from 6pm to 7pm"</em><br>
+          • <em>"What is machine learning?"</em><br>
+          • <em>"Create 5 tasks for exam prep"</em><br><br>
+          💡 <strong>To get started</strong>, type: <code>set key YOUR_API_KEY</code><br>
+          Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color: var(--accent-primary);">Google AI Studio</a>
+        </div>
+      </div>
+
+      <div class="ai-quick-prompts">
+        <span class="quick-prompt-chip">📊 Show board summary</span>
+        <span class="quick-prompt-chip">✅ Add task Read Book at 8pm</span>
+        <span class="quick-prompt-chip">🗑️ Delete all tasks</span>
+        <span class="quick-prompt-chip">🔍 Find urgent tasks</span>
+        <span class="quick-prompt-chip">🌙 Switch to dark mode</span>
+        <span class="quick-prompt-chip">📝 Create 3 tasks for study</span>
+      </div>
+
+      <div class="ai-chat-input-area">
+        <input type="text" id="ai-input" class="ai-input" placeholder="Ask me anything... I'm like ChatGPT for your tasks!">
+        <button class="btn btn-primary" id="btn-send-ai" style="padding: 0 14px;"><i data-lucide="send" class="lucide-icon"></i></button>
+      </div>
+    </aside>
+
+  <!-- Marked (Markdown Parser) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Flatpickr JS -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+  <!-- Application Scripts -->
+  <script src="js/timetable-data.js?v=11"></script>
+  <script src="js/timetable-view.js?v=11"></script>
+  <script src="js/db.js?v=11"></script>
+  <script src="js/board.js?v=11"></script>
+  <script src="js/ai.js?v=11"></script>
+  <script src="js/modal.js?v=11"></script>
+  <script src="js/knowledge.js?v=11"></script>
+  <script src="js/dashboard.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+</body>
+</html>
